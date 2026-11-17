@@ -20,7 +20,8 @@ class TestNspawnSettings(unittest.TestCase):
         vyatta = types.ModuleType('vyatta')
         vyatta.__path__ = [str(REPO / 'lib')]
         with patch.dict(sys.modules, {'vyatta': vyatta}):
-            sandbox_class = runpy.run_path(str(REPO / 'scripts/cli-sandbox'))['UserSandBox']
+            script = runpy.run_path(str(REPO / 'scripts/cli-sandbox'))
+            sandbox_class = script['UserSandBox']
 
         multiarch = sysconfig.get_config_var('MULTIARCH') or ''
         module = Path('/usr/lib') / multiarch / 'security/pam_vyatta_passwd.so'
@@ -37,10 +38,12 @@ class TestNspawnSettings(unittest.TestCase):
             sandbox = sandbox_class(pwd.getpwuid(os.getuid()).pw_name)
             settings = Path(sandbox.settings)
             sandbox.edit_nspawn_template()
-            self.assertIn(f'BindReadOnly={module}\n', settings.read_text())
+            self.assertIn(f'BindReadOnly={module}\n',
+                          settings.read_text(encoding='utf-8'))
 
             installed_module = root / str(module).lstrip('/')
             installed_module.parent.mkdir(parents=True)
             installed_module.touch()
             sandbox.edit_nspawn_template()
-            self.assertNotIn('pam_vyatta_passwd.so', settings.read_text())
+            self.assertNotIn('pam_vyatta_passwd.so',
+                             settings.read_text(encoding='utf-8'))

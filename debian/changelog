@@ -1,3 +1,11 @@
+cli-sandbox (0.34) trixie; urgency=medium
+
+  * Code-quality lint fixes (distro docs/porting.md) for the 0.32 and 0.33
+    changes: the session terminal test checks with a macro that is not
+    compiled out under NDEBUG, where assert() left it testing nothing.
+
+ -- NuDanOS Maintainers <jon@fernandez.tech>  Tue, 17 Nov 2026 03:26:31 +0000
+
 cli-sandbox (0.33) trixie; urgency=medium
 
   * Allow privileged login to reopen its validated physical session terminal

@@ -344,8 +344,10 @@ class UserSandBox:
             # Old sandbox roots expect the module from the host. New roots
             # get their matching module and dependencies with password renewal.
             multiarch = sysconfig.get_config_var('MULTIARCH') or ''
-            module = os.path.join('/usr/lib', multiarch, 'security', 'pam_vyatta_passwd.so')
-            if not os.path.isfile(os.path.join(self.DISTDIR, module.lstrip('/'))):
+            module = os.path.join('/usr/lib', multiarch, 'security',
+                                  'pam_vyatta_passwd.so')
+            in_root = os.path.join(self.DISTDIR, module.lstrip('/'))
+            if not os.path.isfile(in_root):
                 fout.write(f"BindReadOnly={module}\n")
             if os.path.isdir(self.pw_entry.pw_dir):
                 fout.write(bindfmt.format(self.pw_entry.pw_dir))
